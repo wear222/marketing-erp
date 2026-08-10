@@ -678,17 +678,38 @@
             <div class="pipeline-list" id="studioPipelineList">
               <!-- Dynamically populated stages -->
             </div>
+
+            <div
+              class="menu-group-label"
+              style="padding-left: 0; margin-top: 24px; margin-bottom: 12px"
+            >
+              成品歷史動態
+            </div>
+            <div class="studio-activity-feed" id="studioActivityFeed">
+              <!-- Dynamically populated per deliverable -->
+            </div>
           </nav>
 
           <!-- Right Pane: Active Stage workspace -->
           <section class="studio-stage-workspace">
-            <div class="stage-workspace-header">
-              <h3 class="stage-workspace-title" id="workspaceStageTitle">
-                1. 腳本策略與定位
-              </h3>
-              <p class="stage-workspace-desc" id="workspaceStageDesc">
-                利用企劃參數定義社群內容的核心切入點
-              </p>
+            <div
+              class="stage-workspace-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 20px;
+              "
+            >
+              <div>
+                <h3 class="stage-workspace-title" id="workspaceStageTitle">
+                  1. 腳本策略與定位
+                </h3>
+                <p class="stage-workspace-desc" id="workspaceStageDesc">
+                  利用企劃參數定義社群內容的核心切入點
+                </p>
+              </div>
+              <div id="workspaceRejectInfoContainer"></div>
             </div>
 
             <!-- Dynamic Container for Active Stage Form/Editor/Preview -->
