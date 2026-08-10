@@ -373,8 +373,19 @@ function logActivity(type, text) {
   };
   state.activities.unshift(newActivity);
   if (state.activities.length > 50) state.activities.pop(); // keep top 50
+
+  // Also log to the active studio deliverable if present
+  if (state.activeStudio && state.activeStudio.deliverable) {
+    const deliv = state.activeStudio.deliverable;
+    if (!deliv.activities) {
+      deliv.activities = [];
+    }
+    deliv.activities.unshift(newActivity);
+  }
+
   saveState();
   renderActivityFeed();
+  renderStudioActivityFeed();
 }
 
 function getRelativeTime(timeStr) {
@@ -953,6 +964,15 @@ function launchProject() {
       currentStageIndex: 0,
       status: "PENDING_ASSET", // start at pending asset stage
       stages: stages,
+      activities: [
+        {
+          id:
+            "act_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+          type: "system",
+          text: `成品工作流自動建立完成，平台為 <strong>${PLATFORMS[deliv.targetPlatform].name}</strong>。`,
+          time: "剛剛",
+        },
+      ],
     };
   });
 
@@ -1042,6 +1062,8 @@ function openWorkStudio(projectId, deliverableId) {
   renderStudioSidebar();
   // Render Studio active stage panel workspace content
   renderActiveStageWorkspace();
+  // Render Studio activity feed
+  renderStudioActivityFeed();
 }
 
 function closeWorkStudio() {
@@ -1084,13 +1106,68 @@ function renderStudioSidebar() {
         statusCheck = '<i class="fa-solid fa-circle-check"></i>';
       }
 
+      // Check if this stage has a rejection
+      let rejectBadge = "";
+      if (
+        deliverable.rollbackInfo &&
+        idx === deliverable.rollbackInfo.stageIndex
+      ) {
+        stateClass += " rejected-node";
+        rejectBadge = `<span class="studio-reject-badge"><i class="fa-solid fa-triangle-exclamation"></i> 退件</span>`;
+      }
+
       return `
       <div class="pipeline-item ${stateClass}" onclick="switchStudioStage(${idx})">
         <div class="pipeline-dot"></div>
         <span class="pipeline-label">${idx + 1}. ${stg.stageName}</span>
-        ${statusCheck}
+        ${rejectBadge || statusCheck}
       </div>
     `;
+    })
+    .join("");
+}
+
+function renderStudioActivityFeed() {
+  const container = document.getElementById("studioActivityFeed");
+  if (!container) return;
+
+  const deliverable = state.activeStudio.deliverable;
+  if (!deliverable) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const activities = deliverable.activities || [];
+  if (activities.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; font-size: 0.7rem; color: var(--text-muted); padding: 12px 0;">
+        尚無歷史動態紀錄
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = activities
+    .map((act) => {
+      let iconClass = "fa-solid fa-circle-info";
+      if (act.type === "strategy") iconClass = "fa-solid fa-lightbulb";
+      if (act.type === "script") iconClass = "fa-solid fa-pen-nib";
+      if (act.type === "shoot") iconClass = "fa-solid fa-camera-retro";
+      if (act.type === "editing") iconClass = "fa-solid fa-wand-magic-sparkles";
+      if (act.type === "cover") iconClass = "fa-solid fa-palette";
+      if (act.type === "publish") iconClass = "fa-solid fa-circle-check";
+
+      return `
+        <div class="studio-activity-item">
+          <div class="studio-activity-badge ${act.type}">
+            <i class="${iconClass}"></i>
+          </div>
+          <div class="studio-activity-content">
+            <p class="studio-activity-text">${act.text}</p>
+            <span class="studio-activity-time">${act.time}</span>
+          </div>
+        </div>
+      `;
     })
     .join("");
 }
@@ -1126,6 +1203,44 @@ function renderActiveStageWorkspace() {
   if (wTitle) wTitle.innerText = `${stageIdx + 1}. ${stageData.stageName}`;
   if (wDesc)
     wDesc.innerText = FORMATS[deliverable.formatType].stages[stageIdx].desc;
+
+  // Render Reject warning card
+  const rejectContainer = document.getElementById(
+    "workspaceRejectInfoContainer",
+  );
+  if (rejectContainer) {
+    rejectContainer.innerHTML = ""; // default clear
+    if (
+      deliverable.rollbackInfo &&
+      stageIdx === deliverable.rollbackInfo.stageIndex
+    ) {
+      const info = deliverable.rollbackInfo;
+      let assetHtml = "";
+      if (info.rejectedAsset) {
+        assetHtml = `
+          <div class="reject-field">
+            <span class="reject-field-label">${info.rejectedAsset.label}</span>
+            <div class="reject-field-asset">${info.rejectedAsset.value}</div>
+          </div>
+        `;
+      }
+      rejectContainer.innerHTML = `
+        <div class="reject-workspace-card">
+          <div class="reject-card-header">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>退件修正中</span>
+          </div>
+          <div class="reject-card-body">
+            <div class="reject-field">
+              <span class="reject-field-label">退件原因：</span>
+              <span class="reject-field-value">${info.reason}</span>
+            </div>
+            ${assetHtml}
+          </div>
+        </div>
+      `;
+    }
+  }
 
   if (!interactionContainer) return;
   interactionContainer.innerHTML = ""; // clear
@@ -1706,6 +1821,14 @@ function advanceStudioStage() {
   }
 
   function proceedStageIndex() {
+    // Clear rollbackInfo if we are advancing from the rejected stage
+    if (
+      deliverable.rollbackInfo &&
+      deliverable.rollbackInfo.stageIndex === stageIdx
+    ) {
+      deliverable.rollbackInfo = null;
+    }
+
     // Advance current stage pointer
     deliverable.stages[stageIdx].isCompleted = true;
     if (deliverable.currentStageIndex === stageIdx) {
@@ -1737,6 +1860,78 @@ function retreatStudioStage() {
 }
 
 // Rollback deliverable workflow state to a previous stage
+function captureStageAsset(deliverable, stageIdx) {
+  const format = deliverable.formatType;
+  switch (stageIdx) {
+    case 0: {
+      // 策略與定位
+      const hookObj =
+        deliverable.stages[0].aiSuggestions.find(
+          (h) => h.id === deliverable.stages[0].selectedHookId,
+        ) || deliverable.stages[0].aiSuggestions[0];
+      return {
+        label: "被退回的內容策略定位：",
+        value: hookObj ? `[${hookObj.tag}] ${hookObj.text}` : "未選擇",
+      };
+    }
+    case 1: {
+      // 腳本/文案撰寫
+      return {
+        label: "被退回的文案/分鏡腳本：",
+        value: deliverable.stages[1].aiCopyDraft || "無內容",
+      };
+    }
+    case 2: {
+      // 素材生成/拍攝
+      if (format === "SHORT_TEXT") {
+        return {
+          label: "素材明細：",
+          value: "純文字貼文，無影像素材",
+        };
+      }
+      const files = deliverable.stages[2].files || [];
+      const fileList =
+        files
+          .map((f) => {
+            if (f.isAIGenerated) {
+              return `[AI 影像生成]\n提示詞: "${deliverable.stages[2].imagePrompt || ""}"`;
+            } else {
+              return `[手動上傳] 檔案: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+            }
+          })
+          .join("\n\n") || "尚未上傳或生成素材";
+      return {
+        label: "被退回的影音/圖文素材：",
+        value: fileList,
+      };
+    }
+    case 3: {
+      // 剪輯與音效
+      return {
+        label: "後製狀態：",
+        value: "已執行 AI 後製合成處理",
+      };
+    }
+    case 4: {
+      // 視覺/封面設計
+      const coverTitle = deliverable.stages[4].coverTitle || "";
+      const template = deliverable.stages[4].selectedTemplate || "minimalist";
+      const styleName =
+        template === "minimalist"
+          ? "極簡商務"
+          : template === "cyber"
+            ? "霓虹賽博"
+            : "大膽撞色";
+      return {
+        label: "被退回的封面設計：",
+        value: `封面主標題: "${coverTitle}"\n排版風格: ${styleName}`,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
 function triggerStudioRollback() {
   const select = document.getElementById("rollbackStageSelect");
   if (!select) return;
@@ -1750,11 +1945,37 @@ function triggerStudioRollback() {
   );
 
   if (confirmRollback) {
+    const reason = prompt("請輸入退回此成品的修正意見/原因：");
+    if (reason === null) return; // 使用者點選取消
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
+      alert("必須輸入退回原因才能執行退回！");
+      return;
+    }
+
+    // 備份退回階段的舊素材
+    const rejectedAsset = captureStageAsset(deliverable, targetIdx);
+    deliverable.rollbackInfo = {
+      stageIndex: targetIdx,
+      reason: trimmedReason,
+      rejectedAsset: rejectedAsset,
+    };
+
     // Reset stages progress
     deliverable.currentStageIndex = targetIdx;
-    deliverable.status = "IN_PROGRESS";
+
+    // 狀態機同步邏輯：
+    // 1. 若退回到最開始 (Stage 1) 或是非 SHORT_TEXT 且退回至 Stage 3 (素材生成) 或更早，則狀態重設為 PENDING_ASSET (待素材)
+    // 2. 同時，若退回至 Stage 3 以前，則清空 Stage 3 的上傳/生成素材以防不一致
     if (targetIdx === 0) {
       deliverable.status = "PENDING_ASSET";
+    } else if (deliverable.formatType !== "SHORT_TEXT" && targetIdx <= 2) {
+      deliverable.status = "PENDING_ASSET";
+      if (deliverable.stages[2]) {
+        deliverable.stages[2].files = [];
+      }
+    } else {
+      deliverable.status = "IN_PROGRESS";
     }
 
     for (let i = targetIdx; i < deliverable.stages.length; i++) {
@@ -1764,7 +1985,7 @@ function triggerStudioRollback() {
     state.activeStudio.stageIndex = targetIdx;
     logActivity(
       "system",
-      `❗ 成品 <strong>${deliverable.name}</strong> 已被退回至階段：<strong>${deliverable.stages[targetIdx].stageName}</strong> 進行重新優化。`,
+      `❗ 成品 <strong>${deliverable.name}</strong> 已被退回至階段：<strong>${deliverable.stages[targetIdx].stageName}</strong>。退回原因：${trimmedReason}`,
     );
 
     saveState();
