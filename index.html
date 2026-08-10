@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多平台社群內容成品生成與工作流管理 Agent 系統</title>
+  <!-- Google Fonts Outfit & Open Sans are imported inside CSS -->
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="logo-container">
+          <div class="logo-icon">C</div>
+          <span class="logo-text">CreativeAgent</span>
+        </a>
+      </div>
+      <button class="collapse-btn" id="collapseBtn">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      
+      <div class="sidebar-menu">
+        <div>
+          <div class="menu-group-label">WORKSPACE</div>
+          <ul class="menu-list">
+            <li>
+              <a class="menu-item-link active" data-target="dashboard-section" id="nav-dashboard">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>儀表板 Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a class="menu-item-link" data-target="create-project-section" id="nav-create-project">
+                <i class="fa-solid fa-plus"></i>
+                <span>新專案 Project</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        
+        <div>
+          <div class="menu-group-label">MANAGEMENT</div>
+          <ul class="menu-list">
+            <li>
+              <a class="menu-item-link" id="nav-clear-data">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>重設系統資料</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" class="search-input" placeholder="搜尋專案、平台或任務...">
+        </div>
+        
+        <div class="header-actions">
+          <!-- Theme Toggle -->
+          <button class="action-btn" id="themeToggleBtn" title="切換主題">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          
+          <!-- Notifications -->
+          <button class="action-btn" title="通知中心">
+            <i class="fa-solid fa-bell"></i>
+            <span class="badge-dot"></span>
+          </button>
+          
+          <!-- Profile Widget -->
+          <div class="profile-widget">
+            <div class="avatar">V</div>
+            <div class="profile-info">
+              <span class="profile-name">Vincent</span>
+              <span class="profile-role">行銷主管</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body Container -->
+      <main class="content-body">
+        
+        <!-- SECTION 1: DASHBOARD -->
+        <section class="page-section active" id="dashboard-section">
+          <div class="page-title-row">
+            <div>
+              <h1 class="page-title">專案儀表板</h1>
+              <p class="page-subtitle">監控跨平台成品工作流的進度與 AI 生成動態</p>
+            </div>
+            <button class="primary-btn" id="quickCreateProjectBtn">
+              <i class="fa-solid fa-plus"></i>
+              <span>建立新成品專案</span>
+            </button>
+          </div>
+
+          <!-- KPI Stats -->
+          <div class="kpi-grid">
+            <!-- Stat 1 -->
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <span class="kpi-label">進行中專案數</span>
+                <span class="kpi-value" id="kpi-active-projects">0</span>
+                <div class="kpi-trend positive">
+                  <i class="fa-solid fa-circle"></i>
+                  <span>運行中</span>
+                </div>
+              </div>
+              <div class="kpi-visual">
+                <svg class="progress-ring" width="50" height="50">
+                  <circle class="progress-ring__circle" stroke="#242c3d" stroke-width="3" fill="transparent" r="20" cx="25" cy="25"/>
+                  <circle class="progress-ring__circle" stroke="#3b82f6" stroke-width="3" fill="transparent" r="20" cx="25" cy="25" id="kpi-active-projects-circle" stroke-dashoffset="125.6"/>
+                </svg>
+                <i class="fa-solid fa-folder-open kpi-visual-icon"></i>
+              </div>
+            </div>
+            <!-- Stat 2 -->
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <span class="kpi-label">已交付成品數</span>
+                <span class="kpi-value" id="kpi-completed-deliverables">0</span>
+                <div class="kpi-trend positive">
+                  <i class="fa-solid fa-chevron-up"></i>
+                  <span id="kpi-completed-ratio">0%</span>
+                </div>
+              </div>
+              <div class="kpi-visual">
+                <svg class="progress-ring" width="50" height="50">
+                  <circle class="progress-ring__circle" stroke="#242c3d" stroke-width="3" fill="transparent" r="20" cx="25" cy="25"/>
+                  <circle class="progress-ring__circle" stroke="#10b981" stroke-width="3" fill="transparent" r="20" cx="25" cy="25" id="kpi-completed-deliverables-circle" stroke-dashoffset="125.6"/>
+                </svg>
+                <i class="fa-solid fa-circle-check kpi-visual-icon"></i>
+              </div>
+            </div>
+            <!-- Stat 3 -->
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <span class="kpi-label">AI 產出生成次數</span>
+                <span class="kpi-value" id="kpi-ai-generations">0</span>
+                <div class="kpi-trend positive">
+                  <i class="fa-solid fa-bolt"></i>
+                  <span>自動優化中</span>
+                </div>
+              </div>
+              <div class="kpi-visual">
+                <svg class="progress-ring" width="50" height="50">
+                  <circle class="progress-ring__circle" stroke="#242c3d" stroke-width="3" fill="transparent" r="20" cx="25" cy="25"/>
+                  <circle class="progress-ring__circle" stroke="#8b5cf6" stroke-width="3" fill="transparent" r="20" cx="25" cy="25" id="kpi-ai-generations-circle" stroke-dashoffset="125.6"/>
+                </svg>
+                <i class="fa-solid fa-wand-magic-sparkles kpi-visual-icon"></i>
+              </div>
+            </div>
+            <!-- Stat 4 -->
+            <div class="kpi-card">
+              <div class="kpi-details">
+                <span class="kpi-label">整體工作流進度</span>
+                <span class="kpi-value" id="kpi-overall-progress">0%</span>
+                <div class="kpi-trend positive">
+                  <i class="fa-solid fa-chart-line"></i>
+                  <span>平均推進值</span>
+                </div>
+              </div>
+              <div class="kpi-visual">
+                <svg class="progress-ring" width="50" height="50">
+                  <circle class="progress-ring__circle" stroke="#242c3d" stroke-width="3" fill="transparent" r="20" cx="25" cy="25"/>
+                  <circle class="progress-ring__circle" stroke="#ec4899" stroke-width="3" fill="transparent" r="20" cx="25" cy="25" id="kpi-overall-progress-circle" stroke-dashoffset="125.6"/>
+                </svg>
+                <i class="fa-solid fa-spinner kpi-visual-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Layout Split -->
+          <div class="dashboard-grid">
+            <!-- Left Column: Active Projects 看板 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">進行中成品工作流</h2>
+                  <p class="card-subtitle">點擊個別成品進入 AI 創作工作室</p>
+                </div>
+                <div class="search-box" style="width: 200px;">
+                  <i class="fa-solid fa-filter"></i>
+                  <input type="text" class="search-input" id="projectSearchInput" placeholder="篩選專案..." style="padding: 6px 12px 6px 32px; font-size: 0.75rem;">
+                </div>
+              </div>
+              
+              <!-- Container for dynamic projects listing -->
+              <div class="project-list-container" id="projectListContainer">
+                <!-- Dynamically filled by app.js -->
+                <div class="upload-dragzone" style="cursor: default; padding: 60px 0;">
+                  <i class="fa-solid fa-folder-open upload-icon" style="font-size: 3rem; color: var(--text-muted)"></i>
+                  <span class="upload-text">目前尚無專案</span>
+                  <span class="upload-subtext">點擊上方【建立新成品專案】按鈕來開始第一個企劃！</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: AI Activity Feed -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">AI 運行與協作動態</h2>
+                  <p class="card-subtitle">最新專案進度與 AI 產出紀錄</p>
+                </div>
+              </div>
+              
+              <!-- Container for dynamic activity logs -->
+              <div class="activity-feed" id="activityFeedContainer">
+                <!-- Dynamically filled by app.js -->
+                <div class="activity-item">
+                  <div class="activity-icon-badge system">
+                    <i class="fa-solid fa-circle-info"></i>
+                  </div>
+                  <div class="activity-content">
+                    <p class="activity-text">系統初始化完成，等待建立新專案工作流。</p>
+                    <span class="activity-time">剛剛</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: CREATE PROJECT WIZARD -->
+        <section class="page-section" id="create-project-section">
+          <div class="page-title-row">
+            <div>
+              <h1 class="page-title">建立行銷成品專案</h1>
+              <p class="page-subtitle">跟隨精靈步驟設定專案、平台與企劃參數</p>
+            </div>
+            <button class="secondary-btn" id="cancelWizardBtn">
+              <i class="fa-solid fa-xmark"></i> <span>取消並返回</span>
+            </button>
+          </div>
+
+          <div class="card wizard-card">
+            <!-- Wizard Steps Indicator -->
+            <div class="wizard-steps-track">
+              <div class="wizard-step-progress-line" id="wizardProgressLine"></div>
+              <div class="wizard-step-node active" data-step="1" title="選擇發布平台">1</div>
+              <div class="wizard-step-node" data-step="2" title="選擇成品型態">2</div>
+              <div class="wizard-step-node" data-step="3" title="工作流預覽">3</div>
+              <div class="wizard-step-node" data-step="4" title="企劃參數輸入">4</div>
+              <div class="wizard-step-node" data-step="5" title="素材矩陣確認">5</div>
+            </div>
+
+            <!-- STEP 1: Platform Selection -->
+            <div class="wizard-step-panel active" id="wizard-step-1">
+              <div class="step-header">
+                <h3 class="step-title">第一步：選擇發布平台</h3>
+                <p class="step-desc">請勾選本次專案預計要發布的社群平台（可複選）</p>
+              </div>
+              <div class="cards-grid">
+                <div class="selection-card fb" data-value="FB">
+                  <div class="selection-card-icon"><i class="fa-brands fa-facebook"></i></div>
+                  <span class="selection-card-title">Facebook</span>
+                  <span class="selection-card-desc">FB 多圖圖文、動態短文、專欄文章</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="selection-card ig" data-value="IG">
+                  <div class="selection-card-icon"><i class="fa-brands fa-instagram"></i></div>
+                  <span class="selection-card-title">Instagram</span>
+                  <span class="selection-card-desc">IG Carousel 懶人包、Reels 短影音</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="selection-card red" data-value="RED">
+                  <div class="selection-card-icon"><i class="fa-solid fa-book-open"></i></div>
+                  <span class="selection-card-title">小紅書 (RED)</span>
+                  <span class="selection-card-desc">生活風格圖文、卡片大綱、排版封面</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="selection-card threads" data-value="Threads">
+                  <div class="selection-card-icon"><i class="fa-solid fa-at"></i></div>
+                  <span class="selection-card-title">Threads</span>
+                  <span class="selection-card-desc">即時觀點貼文、鉤子短文、文字互動</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="selection-card youtube" data-value="YouTube">
+                  <div class="selection-card-icon"><i class="fa-brands fa-youtube"></i></div>
+                  <span class="selection-card-title">YouTube</span>
+                  <span class="selection-card-desc">YouTube 長影片、YouTube Shorts 短片</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+                <div class="selection-card blog" data-value="Blog">
+                  <div class="selection-card-icon"><i class="fa-solid fa-globe"></i></div>
+                  <span class="selection-card-title">Blog / Website</span>
+                  <span class="selection-card-desc">SEO 部落格文章、產業專欄長文</span>
+                  <div class="card-checkmark"><i class="fa-solid fa-check"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Format Selection -->
+            <div class="wizard-step-panel" id="wizard-step-2">
+              <div class="step-header">
+                <h3 class="step-title">第二步：選擇成品型態</h3>
+                <p class="step-desc">依據您所選的平台，我們已為您篩選適合的成品格式（可複選，將建立獨立工作流）</p>
+              </div>
+              <div class="cards-grid" id="formatCardsContainer">
+                <!-- Dynamically populated based on step 1 platforms -->
+              </div>
+            </div>
+
+            <!-- STEP 3: Workflow Preview -->
+            <div class="wizard-step-panel" id="wizard-step-3">
+              <div class="step-header">
+                <h3 class="step-title">第三步：工作流自動建立預覽</h3>
+                <p class="step-desc">根據您選取的成品型態，系統將自動為每個成品分派對應的階段性 Pipeline 節點</p>
+              </div>
+              
+              <div id="workflowPreviewContainer" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Filled dynamically by app.js -->
+              </div>
+            </div>
+
+            <!-- STEP 4: Strategic Briefing Input -->
+            <div class="wizard-step-panel" id="wizard-step-4">
+              <div class="step-header">
+                <h3 class="step-title">第四步：輸入企劃戰略參數</h3>
+                <p class="step-desc">填寫您的核心主題與受眾定位，這將驅動 AI 產出更精準的策略、腳本及文案</p>
+              </div>
+              
+              <button class="autofill-btn" id="autofillBriefBtn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Surprise Me! (AI 智慧範例填寫)</span>
+              </button>
+
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label" for="projectNameInput">專案企劃名稱 *</label>
+                  <input type="text" class="form-input" id="projectNameInput" placeholder="例如：2026 Q3 理財新手入門推廣">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="taInput">目標受眾 (Target Audience) *</label>
+                  <input type="text" class="form-input" id="taInput" placeholder="例如：25-35 歲小資理財族，想投資但害怕複雜開戶">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="topicInput">探討議題 (Topic/Issue) *</label>
+                  <input type="text" class="form-input" id="topicInput" placeholder="例如：新手如何低門檻開始第一筆股票投資？">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="painPointInput">解決痛點 (Pain Points) *</label>
+                  <textarea class="form-textarea" id="painPointInput" placeholder="例如：1. 專業術語太難懂。 2. 開戶流程感覺很漫長複雜。 3. 害怕虧損。"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="coreMessageInput">聚焦主題內容 (Core Message) *</label>
+                  <textarea class="form-textarea" id="coreMessageInput" placeholder="例如：用 3 個「生活化比喻」解釋股票買賣，證明理財其實和去超市買菜一樣簡單，並附上3分鐘完成線上開戶的指引。"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 5: Asset Matrix Confirmation -->
+            <div class="wizard-step-panel" id="wizard-step-5">
+              <div class="step-header">
+                <h3 class="step-title">第五步：自動列出素材需求表與確認</h3>
+                <p class="step-desc">AI 已為您盤點本專案在各階段所需要的素材，確認後即啟動專案儀表板！</p>
+              </div>
+              
+              <div style="overflow-x: auto; background-color: var(--bg-input); border-radius: 8px; border: 1px solid var(--border-color);">
+                <table class="asset-matrix-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 20%;">成品與階段</th>
+                      <th style="width: 35%;">AI 判斷所需素材條件 (Inputs)</th>
+                      <th style="width: 30%;">階段產出成果 (Outputs)</th>
+                      <th style="width: 15%;">準備狀態</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assetMatrixTableBody">
+                    <!-- Dynamic asset requirements rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Wizard Controls -->
+            <div class="wizard-footer">
+              <button class="secondary-btn" id="wizardBackBtn" disabled>上一步</button>
+              <button class="primary-btn" id="wizardNextBtn">下一步 <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- WORK STUDIO INTERACTIVE MODAL OVERLAY -->
+  <div class="modal-overlay" id="studioModalOverlay">
+    <div class="studio-modal">
+      
+      <!-- AI Running/Spinner Overlay -->
+      <div class="ai-processing-overlay" id="aiProcessingOverlay" style="display: none;">
+        <div class="ai-spinner"></div>
+        <span class="ai-processing-text" id="aiProcessingText">AI Agent 正在分析生成中...</span>
+      </div>
+
+      <div class="studio-header">
+        <div class="studio-title-group">
+          <div class="format-icon video" id="studioFormatIcon"><i class="fa-solid fa-video"></i></div>
+          <div>
+            <h2 class="studio-title" id="studioDeliverableTitle">IG Reels 影音成品製作</h2>
+            <p class="deliverable-stage-name" id="studioProjectSubtitle">專案名稱：2026 Q3 理財新手推廣</p>
+          </div>
+        </div>
+        <button class="close-modal-btn" id="closeStudioBtn">&times;</button>
+      </div>
+
+      <div class="studio-body">
+        <!-- Left Sidebar: Progress Node Tree -->
+        <nav class="studio-pipeline-sidebar">
+          <div class="menu-group-label" style="padding-left: 0; margin-bottom: 16px;">工作流 Pipeline</div>
+          <div class="pipeline-list" id="studioPipelineList">
+            <!-- Dynamically populated stages -->
+          </div>
+        </nav>
+
+        <!-- Right Pane: Active Stage workspace -->
+        <section class="studio-stage-workspace">
+          <div class="stage-workspace-header">
+            <h3 class="stage-workspace-title" id="workspaceStageTitle">1. 腳本策略與定位</h3>
+            <p class="stage-workspace-desc" id="workspaceStageDesc">利用企劃參數定義社群內容的核心切入點</p>
+          </div>
+
+          <!-- Dynamic Container for Active Stage Form/Editor/Preview -->
+          <div id="workspaceInteractionContainer">
+            <!-- Filled dynamically by app.js depending on active stage -->
+          </div>
+
+          <!-- Workspace Footer Navigation -->
+          <div style="display: flex; justify-content: space-between; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <button class="secondary-btn" id="studioPrevStageBtn">回上一階段</button>
+            <button class="primary-btn" id="studioNextStageBtn">完成並推進下一步 <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
