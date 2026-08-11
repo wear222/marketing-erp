@@ -39,6 +39,7 @@ jobs:
         env:
           MULTICA_TOKEN: ${{ secrets.MULTICA_TOKEN }}
           MULTICA_WORKSPACE_ID: '8590eaae-d6d2-4796-95fb-4851fc9c2577'
+          MULTICA_SERVER_URL: 'https://api.multica.ai'
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%B)
           echo "Commit message: $COMMIT_MSG"
@@ -53,9 +54,12 @@ jobs:
             
             export PATH="$HOME/.multica/bin:$PATH"
             
+            echo "Logging in to Multica..."
+            multica login --token "$MULTICA_TOKEN" --server-url "$MULTICA_SERVER_URL"
+            
             for KEY in $ISSUE_KEYS; do
               echo "Transitioning status for $KEY to in_review..."
-              multica issue status "$KEY" in_review --workspace-id "$MULTICA_WORKSPACE_ID"
+              multica issue status "$KEY" in_review --workspace-id "$MULTICA_WORKSPACE_ID" --server-url "$MULTICA_SERVER_URL"
             done
           else
             echo "No Multica Issue Key (e.g. VIN-XX) found in the latest commit message."
