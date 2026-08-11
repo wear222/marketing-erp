@@ -11,36 +11,38 @@
 
 ## 分支命名
 
+配合 Multica Issue Tracker 的 Issue Key 格式（例如 `VIN-72`），命名規範如下：
+
 | 類型 | 格式 | 範例 |
 |---|---|---|
-| 新功能 | `feat/<簡短描述>` | `feat/admin-analyze` |
-| 問題修復 | `fix/<簡短描述>` | `fix/theme-toggle-bug` |
+| 新功能 | `feat/<Multica-ID>-<簡短描述>` | `feat/VIN-72-admin-analyze` |
+| 問題修復 | `fix/<Multica-ID>-<簡短描述>` | `fix/VIN-73-theme-toggle-bug` |
 
 ## Commit 規範（Conventional Commits）
 
 `feat:` 新功能　`fix:` 修復　`refactor:` 重構　`test:` 測試　`docs:` 文件
 
+為了與 Multica 聯動，請在 PR 說明中提及 Issue Key (例如 `Closes VIN-72`)，使 PR 與 Multica 卡片自動關聯。
 範本已放在 `.gitmessage`，執行過 `git config commit.template .gitmessage`（見下方）後，`git commit` 會自動帶出提示格式。
 
 ## 開發流程
 
-1. 從最新的 `develop` 切出 `feat/...` 或 `fix/...` 分支。
-2. 開發並自我測試（本機執行 `python serve.py` 手動驗證）。
-3. 合併前自我檢查：改動檔案是否精簡（建議 ≤ 4 個檔案）、有沒有夾帶不相關的變更。
-4. 合併回 `develop`，本機測過沒問題後，再合併進 `main`（＝視為可上線版本）。
+1. 於 Multica 建立或領取 Issue，確認其 ID（例如 `VIN-72`）。
+2. 從最新的 `develop` 切出 `feat/VIN-72-xxx` 或 `fix/VIN-72-xxx` 分支。
+3. 開發並自我測試（本機執行 `python serve.py` 手動驗證）。
+4. 合併前自我檢查：改動檔案是否精簡（建議 ≤ 4 個檔案）、有沒有夾帶不相關的變更。
+5. 推送分支至 GitHub，發起 Pull Request 並於敘述加上 `Closes VIN-72`（Multica 會自動監測並連結）。
+6. PR 通過 CI 審查及人工 Review 後，合併回 `develop`，最後晉升至 `main`。
 
 ```
 git checkout develop
-git pull                      # 有 remote 之後才需要
-git checkout -b feat/xxx
+git pull
+git checkout -b feat/VIN-72-my-feature
 # ...開發...
 git add <相關檔案>
 git commit                    # 套用 commit template
-git checkout develop
-git merge feat/xxx
-# 測試沒問題
-git checkout main
-git merge develop
+git push origin feat/VIN-72-my-feature
+# 於 GitHub 建立 PR 並在說明中填入 Closes VIN-72
 ```
 
 ## 相較原手冊，目前先簡化掉的部分
